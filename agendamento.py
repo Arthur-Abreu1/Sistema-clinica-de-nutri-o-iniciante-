@@ -4,6 +4,16 @@ STATUS_AGENDADA = "agendada"
 STATUS_CANCELADA = "cancelada"
 STATUS_REALIZADA = "realizada"
 
+HORARIO_ABERTURA = "08:00"
+HORARIO_FECHAMENTO = "18:00"
+
+VALOR_CONSULTA = 150.0
+
+NUTRICIONISTAS = ["Dra. Arthur", "Dra. Matheus"]
+
+
+from datetime import datetime, time, timedelta
+
 
 def cadastrar_paciente(
     nomes: list[str],
@@ -22,6 +32,68 @@ def cadastrar_paciente(
     telefones.append(telefone)
     return True
 
+
+def paciente_cadastadro(nomes: list[str], nome: str) -> bool:
+    """Verifica se o paciente já está cadastrado."""
+    return nome in nomes
+
+
+def validar_agendamentos(
+    consultas_nutricionistas: list[str],
+    consultas_datas: list[str],
+    consultas_horarios: list[str],
+    consultas_status: list[str],
+    nutricionista: str,
+    data: str,
+    horario: str,
+) -> str | None:
+    """Valida nutricionista, data, horário e conflitos de agenda."""
+    if nutricionista not in NUTRICIONISTAS:
+        return "Nutricionista inválido."
+
+    try:
+        data_valida = datetime.strptime(data, "%d/%m/%Y").date()
+        horario_valido = datetime.strptime(horario, "%H:%M").time()
+    except ValueError:
+        return "Data ou horário inválidos. Use DD/MM/AAAA e HH:MM."
+
+    inicio_novo = datetime.combine(data_valida, horario_valido)
+    fim_novo = inicio_novo + timedelta(hours=1)
+
+    abertura = datetime.combine(
+        data_valida,
+        time.fromisoformat(HORARIO_ABERTURA),
+    )
+    fechamento = datetime.combine(
+        data_valida,
+        time.fromisoformat(HORARIO_FECHAMENTO),
+    )
+
+    if inicio_novo < abertura or fim_novo > fechamento:
+        return "A consulta deve ocorrer dentro do expediente, das 08:00 às 18:00."
+
+    for indice in range(len(consultas_status)):
+        if (
+            consultas_nutricionistas[indice] != nutricionista
+            or consultas_status[indice] != STATUS_AGENDADA
+        ):
+            continue
+
+        data_existente = datetime.strptime(
+            consultas_datas[indice],
+            "%d/%m/%Y",
+        ).date()
+        horario_existente = datetime.strptime(
+            consultas_horarios[indice],
+            "%H:%M",
+        ).time()
+        inicio_existente = datetime.combine(data_existente, horario_existente)
+        fim_existente = inicio_existente + timedelta(hours=1)
+
+        if inicio_novo < fim_existente and inicio_existente < fim_novo:
+            return "Conflito: o nutricionista já possui uma consulta nesse intervalo."
+
+    return None
 
 def agendar_consulta(
     consultas_pacientes: list[str],
@@ -53,7 +125,13 @@ def main() -> None:
     lista_consultas_horarios: list[str] = []
     lista_consultas_status: list[str] = []
 
-    while True:
+    print("========================================")
+    print(" SISTEMA DE AGENDAMENTO - CLÍNICA       ")
+    print("========================================")
+
+    opcao = ""
+
+    while opcao != "0":
         print("\n1 - Cadastrar paciente")
         print("2 - Agendar consulta")
         print("3 - Buscar agenda por dia")
@@ -80,8 +158,42 @@ def main() -> None:
             else:
                 print("Nome e telefone são obrigatórios. Cadastro não realizado.")
 
+        elif opcao =="2":
+            paciente = input("Nome do paciente: ").strip()
+            nutricionista = input("Nome do nutricionista: ")
+            data = input("Data da consulta (DD/MM/AAAA): ")
+            horario = input("Horário da consulta (HH:MM): ")
+
+            if not paciente_cadastadro(lista_nomes_pacientes, paciente):
+                print("Paciente não cadastrado. Por favor, cadastre o paciente antes de agendar a consulta.")
+            else:
+                erro = validar_agendamentos(
+                    lista_consultas_nutricionistas,
+                    lista_consultas_datas,
+                    lista_consultas_horarios,
+                    lista_consultas_status,
+                    nutricionista.strip(),
+                    data.strip(),
+                    horario.strip(),
+                )
+
+                if erro is not None:
+                    print(erro)
+                else:
+                    agendar_consulta(
+                        lista_consultas_pacientes,
+                        lista_consultas_nutricionistas,
+                        lista_consultas_datas,
+                        lista_consultas_horarios,
+                        lista_consultas_status,
+                        paciente,
+                        nutricionista.strip(),
+                        data.strip(),
+                        horario.strip(),
+                    )
+                    print("Consulta agendada com sucesso.")
+
 
 
 if __name__ == "__main__":
     main()
-
