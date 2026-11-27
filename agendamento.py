@@ -193,6 +193,48 @@ def main() -> None:
                     )
                     print("Consulta agendada com sucesso.")
 
+        elif opcao == "3" :
+            data_busca = input("data da agenda (DD/MM/AAAA): ").strip()
+            encontrou = False
+
+            for paciente, nutricionista, data, horario, status in zip(
+                    lista_consultas_pacientes,
+                    lista_consultas_nutricionistas,
+                    lista_consultas_datas,
+                    lista_consultas_horarios,
+                    lista_consultas_status,
+             ):
+                if data == data_busca:
+                    print(
+                        f"{horario}, {paciente} | {nutricionista}, {status}"
+                    )
+                    encontrou = True
+                if not encontrou:
+                    print("Não há consultas agendadas para esse dia. ")
+
+        elif opcao == "4" :
+             paciente = input("Nome do paciente : ").strip()
+             nutricionista = input("Nome do nutricionista: ").strip()
+             data = input("Data da consulta (DD/MM/AAAA): ").strip()
+             horario = input("Horário da consulta (HH:MM): ").strip()
+
+             agendamento_encontrado = False
+
+             for i in range(len(lista_consultas_status)):
+                 if (
+                     lista_consultas_pacientes[i] == paciente
+                     and lista_consultas_nutricionistas[i] == nutricionista
+                     and lista_consultas_datas[i] == data
+                     and lista_consultas_horarios[i] == horario
+                     and lista_consultas_status[i] == STATUS_AGENDADA
+                 ):
+                     lista_consultas_status[i] = STATUS_CANCELADA
+                     agendamento_encontrado = True
+                     print("Agendamento cancelado com sucesso.")
+                     break
+
+             if not agendamento_encontrado:
+                   print("Agendamento não encontrado ou ja cancelado")
 
 
 if __name__ == "__main__":
