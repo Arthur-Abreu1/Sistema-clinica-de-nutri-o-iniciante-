@@ -141,9 +141,9 @@ def main() -> None:
         print("\n1 - Cadastrar paciente")
         print("2 - Agendar consulta")
         print("3 - Buscar agenda por dia")
-        print("4 - Cancelar agendamento")
+        print("4 - Cancelar agendamento/Excluir consulta")
         print("5 - Concluir consulta")
-        print("6 - Relatório de atendimentos realizados")
+        print("6 - Relatório de atendimentos realizados e faturamento")
         print("0 - Sair")
 
         opcao = input("Escolha uma opção: ").strip()
@@ -222,30 +222,70 @@ def main() -> None:
                     print("Não há consultas agendadas para esse dia. ")
 
         elif opcao == "4" :
-             # Localiza a consulta pelos dados informados e altera seu status para cancelada.
-             paciente = input("Nome do paciente : ").strip()
-             nutricionista = input("Nome do nutricionista: ").strip()
-             data = input("Data da consulta (DD/MM/AAAA): ").strip()
-             horario = input("Horário da consulta (HH:MM): ").strip()
+            # Recebe os dados da consulta e escolhe entre cancelar ou excluir permanentemente.
+            paciente = input("Nome do paciente: ").strip()
+            nutricionista = input("Nome do nutricionista: ").strip()
+            data = input("Data da consulta (DD/MM/AAAA): ").strip()
+            horario = input("Horário da consulta (HH:MM): ").strip()
+            acao = input("Digite 1 para cancelar ou 2 para excluir: ").strip()
 
-             agendamento_encontrado = False
+            # Procura a consulta agendada pelo conjunto de dados informado.
+            indice_encontrado = None
+            for indice in range(len(lista_consultas_status)):
+                if (
+                    lista_consultas_pacientes[i] == paciente
+                    and lista_consultas_nutricionistas[i] == nutricionista
+                    and lista_consultas_datas[i] == data
+                    and lista_consultas_horarios[i] == horario
+                    and lista_consultas_status[i] == STATUS_AGENDADA
+                ):
+                    indice_encontrado = indice
+                    break
 
-             # Laço for para ler a lista de cosultas e identificar qual quer cancelar
-             for i in range(len(lista_consultas_status)):
-                 if (
-                     lista_consultas_pacientes[i] == paciente
-                     and lista_consultas_nutricionistas[i] == nutricionista
-                     and lista_consultas_datas[i] == data
-                     and lista_consultas_horarios[i] == horario
-                     and lista_consultas_status[i] == STATUS_AGENDADA
-                 ):
-                     lista_consultas_status[i] = STATUS_CANCELADA
-                     agendamento_encontrado = True
-                     print("Agendamento cancelado com sucesso.")
-                     break
+            if indice_encontrado is None:
+                print("Agendamento não encontrado ou já cancelado.")
+            elif acao == "1":
+                # Mantém o registro e altera o status para preservar o histórico.
+                lista_consultas_status[indice_encontrado] = STATUS_CANCELADA
+                print("Agendamento cancelado com sucesso.")
+            elif acao == "2":
+                # Remove o mesmo índice de todas as listas para mantê-las sincronizadas.
+                lista_consultas_pacientes.pop(indice_encontrado)
+                lista_consultas_nutricionistas.pop(indice_encontrado)
+                lista_consultas_datas.pop(indice_encontrado)
+                lista_consultas_horarios.pop(indice_encontrado)
+                lista_consultas_status.pop(indice_encontrado)
+                print("Agendamento excluído permanentemente.")
+            else:
+                print("Opção inválida. Digite 1 para cancelar ou 2 para excluir.")
 
-             if not agendamento_encontrado:
-                   print("Agendamento não encontrado ou ja cancelado")
+        elif opcao == "5":
+            paciente = input("Nome do paciente : ").strip()
+            nutricionista = input("Nome do nutricionista : ").strip()
+            data = input("Data da consulta (DD/MM/AAAA): ").strip()
+            horario = input("Horário da consulta (HH:MM): ").strip()
+
+            consulta_encontrada = False
+
+            for i in range(len(lista_consultas_status)):
+                if (
+                    lista_consultas_pacientes[i] == paciente
+                    and lista_consultas_nutricionistas[i] == nutricionista
+                    and lista_consultas_datas[i] == data
+                    and lista_consultas_horarios[i] == horario
+                    and lista_consultas_status[i] == STATUS_AGENDADA
+                ):
+                    consulta_encontrada = True
+                    confirmar = input("Consulta encontrada. Deseja concluí-la? (sim/não): ").strip().lower()
+
+                    if confirmar == "sim":
+                        lista_consultas_status[i] = STATUS_REALIZADA
+                        print("Consulta concluída com sucesso.")
+                    else:
+                        print("Consulta não encontrada ou não está mais agendada.")
+
+
+
 
 
 if __name__ == "__main__":
