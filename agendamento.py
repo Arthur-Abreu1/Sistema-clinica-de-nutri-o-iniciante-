@@ -9,7 +9,10 @@ HORARIO_FECHAMENTO = "18:00"
 
 VALOR_CONSULTA = 150.0
 
-NUTRICIONISTAS = ["Dra. Arthur", "Dra. Matheus"]
+NUTRICIONISTA_1 = "Dra. Arthur"
+NUTRICIONISTA_2 = "Dra. Matheus"
+
+NUTRICIONISTAS = [NUTRICIONISTA_1, NUTRICIONISTA_2]
 
 
 from datetime import datetime, time, timedelta
@@ -144,7 +147,7 @@ def main() -> None:
         print("4 - Cancelar agendamento/Excluir consulta")
         print("5 - Concluir consulta")
         print("6 - Relatório de atendimentos realizados e faturamento")
-        print("0 - Sair")
+        print("0 - Sair do sistema")
 
         opcao = input("Escolha uma opção: ").strip()
 
@@ -203,23 +206,24 @@ def main() -> None:
 
         elif opcao == "3" :
             # Percorre as consultas e exibe as que correspondem à data informada.
-            data_busca = input("data da agenda (DD/MM/AAAA): ").strip()
+            data_busca = input("Data da agenda (DD/MM/AAAA): ").strip()
             encontrou = False
 
             for paciente, nutricionista, data, horario, status in zip(
-                    lista_consultas_pacientes,
-                    lista_consultas_nutricionistas,
-                    lista_consultas_datas,
-                    lista_consultas_horarios,
-                    lista_consultas_status,
-             ):
+                lista_consultas_pacientes,
+                lista_consultas_nutricionistas,
+                lista_consultas_datas,
+                lista_consultas_horarios,
+                lista_consultas_status,
+            ):
                 if data == data_busca:
                     print(
                         f"{horario}, {paciente} | {nutricionista}, {status}"
                     )
                     encontrou = True
-                if not encontrou:
-                    print("Não há consultas agendadas para esse dia. ")
+
+            if not encontrou:
+                print("Não há consultas para esse dia.")
 
         elif opcao == "4" :
             # Recebe os dados da consulta e escolhe entre cancelar ou excluir permanentemente.
@@ -233,14 +237,15 @@ def main() -> None:
             indice_encontrado = None
             for indice in range(len(lista_consultas_status)):
                 if (
-                    lista_consultas_pacientes[i] == paciente
-                    and lista_consultas_nutricionistas[i] == nutricionista
-                    and lista_consultas_datas[i] == data
-                    and lista_consultas_horarios[i] == horario
-                    and lista_consultas_status[i] == STATUS_AGENDADA
+                    lista_consultas_pacientes[indice] == paciente
+                    and lista_consultas_nutricionistas[indice] == nutricionista
+                    and lista_consultas_datas[indice] == data
+                    and lista_consultas_horarios[indice] == horario
+                    and lista_consultas_status[indice] == STATUS_AGENDADA
                 ):
                     indice_encontrado = indice
                     break
+
 
             if indice_encontrado is None:
                 print("Agendamento não encontrado ou já cancelado.")
@@ -282,10 +287,48 @@ def main() -> None:
                         lista_consultas_status[i] = STATUS_REALIZADA
                         print("Consulta concluída com sucesso.")
                     else:
-                        print("Consulta não encontrada ou não está mais agendada.")
+                        print("A consulta continua agendada.")
 
+                    break
 
+            if not consulta_encontrada:
+                print("Consulta não encontrada ou não está mais agendada.")
 
+        elif opcao == "6":
+            # Recebe e valida a data para filtrar atendimentos concluídos.
+            data_relatorio = input("Data do relatório (DD/MM/AAAA): ").strip()
+            try:
+                datetime.strptime(data_relatorio, "%d/%m/%Y")
+            except ValueError:
+                print("Data inválida. Use uma data válida no formato DD/MM/AAAA.")
+            else:
+                consultas_concluidas = 0
+                print("\n--- RELATÓRIO DO DIA ---")
+
+                # Lista somente as consultas concluídas na data escolhida.
+                for indice in range(len(lista_consultas_status)):
+                    if (
+                        lista_consultas_datas[indice] == data_relatorio
+                        and lista_consultas_status[indice] == STATUS_REALIZADA
+                    ):
+                        consultas_concluidas += 1
+                        print(
+                            f"{lista_consultas_horarios[indice]} - "
+                            f"{lista_consultas_pacientes[indice]} | "
+                            f"Nutricionista: "
+                            f"{lista_consultas_nutricionistas[indice]} | "
+                            f"R$ {VALOR_CONSULTA:.2f}"
+                        )
+
+                if consultas_concluidas == 0:
+                    print("Nenhum atendimento concluído nessa data.")
+
+                # Calcula o faturamento usando apenas atendimentos concluídos.
+                faturamento_bruto = consultas_concluidas * VALOR_CONSULTA
+                print(f"\nConsultas concluídas: {consultas_concluidas}")
+                print(f"Faturamento bruto: R$ {faturamento_bruto:.2f}")
+        else:
+            print("Opção inválida. Escolha uma opção do menu.")
 
 
 if __name__ == "__main__":
