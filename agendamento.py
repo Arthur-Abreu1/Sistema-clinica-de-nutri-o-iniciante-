@@ -69,10 +69,13 @@ def validar_agendamentos(
         time.fromisoformat(HORARIO_FECHAMENTO),
     )
 
+    # Rejeita consultas que comecem antes da abertura ou terminem após o fechamento.
     if inicio_novo < abertura or fim_novo > fechamento:
         return "A consulta deve ocorrer dentro do expediente, das 08:00 às 18:00."
 
+    # Percorre as consultas existentes; o índice aponta para o mesmo registro nas listas paralelas.
     for indice in range(len(consultas_status)):
+        # Só verifica conflito com o mesmo nutricionista e consultas ainda agendadas.
         if (
             consultas_nutricionistas[indice] != nutricionista
             or consultas_status[indice] != STATUS_AGENDADA
@@ -90,9 +93,11 @@ def validar_agendamentos(
         inicio_existente = datetime.combine(data_existente, horario_existente)
         fim_existente = inicio_existente + timedelta(hours=1)
 
+        # Há conflito se o intervalo novo se sobrepõe ao de uma consulta existente.
         if inicio_novo < fim_existente and inicio_existente < fim_novo:
             return "Conflito: o nutricionista já possui uma consulta nesse intervalo."
 
+    # None indica que todas as validações passaram e o horário está disponível.
     return None
 
 def agendar_consulta(
@@ -132,6 +137,7 @@ def main() -> None:
     opcao = ""
 
     while opcao != "0":
+        # Exibe as operações disponíveis
         print("\n1 - Cadastrar paciente")
         print("2 - Agendar consulta")
         print("3 - Buscar agenda por dia")
@@ -143,6 +149,7 @@ def main() -> None:
         opcao = input("Escolha uma opção: ").strip()
 
         if opcao == "1":
+            # Lê os dados do paciente e tenta adicioná-los às listas.
             nome = input("Nome do paciente: ")
             telefone = input("Telefone do paciente: ")
 
@@ -159,6 +166,7 @@ def main() -> None:
                 print("Nome e telefone são obrigatórios. Cadastro não realizado.")
 
         elif opcao =="2":
+            # Coleta os dados da consulta e confirma que o paciente está cadastrado.
             paciente = input("Nome do paciente: ").strip()
             nutricionista = input("Nome do nutricionista: ")
             data = input("Data da consulta (DD/MM/AAAA): ")
@@ -194,6 +202,7 @@ def main() -> None:
                     print("Consulta agendada com sucesso.")
 
         elif opcao == "3" :
+            # Percorre as consultas e exibe as que correspondem à data informada.
             data_busca = input("data da agenda (DD/MM/AAAA): ").strip()
             encontrou = False
 
@@ -213,6 +222,7 @@ def main() -> None:
                     print("Não há consultas agendadas para esse dia. ")
 
         elif opcao == "4" :
+             # Localiza a consulta pelos dados informados e altera seu status para cancelada.
              paciente = input("Nome do paciente : ").strip()
              nutricionista = input("Nome do nutricionista: ").strip()
              data = input("Data da consulta (DD/MM/AAAA): ").strip()
@@ -220,6 +230,7 @@ def main() -> None:
 
              agendamento_encontrado = False
 
+             # Laço for para ler a lista de cosultas e identificar qual quer cancelar
              for i in range(len(lista_consultas_status)):
                  if (
                      lista_consultas_pacientes[i] == paciente
